@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Homework: Emergency Room &amp; Patient Care (A2)</title>
+  <style>
+    :root {
+      --bg: #f6f8f7;
+      --surface: #ffffff;
+      --sage-light: #e7f0ec;
+      --sage: #6f9484;
+      --sage-dark: #4a6b5c;
+      --lavender-light: #f1eef8;
+      --lavender: #9b8ec4;
+      --lavender-dark: #6b5d96;
+      --pink-light: #fbf0f4;
+      --pink: #d48ba3;
+      --text-main: #24302c;
+      --text-muted: #5d6c67;
+      --border: #dce4e0;
+      --ok-bg: #e3f5ea;
+      --ok-border: #4ea373;
+      --ok-text: #1f5c3a;
+      --err-bg: #fdeaea;
+      --err-border: #d96b6b;
+      --err-text: #7a2323;
+      --shadow: 0 8px 24px rgba(36, 48, 44, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.55;
+      padding: 24px 16px 60px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 28px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    header h1 {
+      font-size: 1.55rem;
+      color: var(--text-main);
+    }
+
+    header p {
+      font-size: 0.96rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .badge {
+      background: var(--sage-light);
+      color: var(--sage-dark);
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 8px 16px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+    }
+
+    .task-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .task-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .task-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--lavender-light);
+      color: var(--lavender-dark);
+      margin-bottom: 6px;
+    }
+
+    .task-head h2 {
+      font-size: 1.24rem;
+      color: var(--text-main);
+    }
+
+    .task-head p {
+      font-size: 0.94rem;
+      color: var(--text-muted);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 9px 16px;
+      border-radius: 12px;
+      border: 1.5px solid var(--sage);
+      background: var(--sage-light);
+      color: var(--sage-dark);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--sage);
+      color: #ffffff;
+    }
+
+    .btn-primary {
+      background: var(--sage-dark);
+      border-color: var(--sage-dark);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #3a5749;
+    }
+
+    .status-bar {
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: var(--bg);
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.94rem;
+    }
+
+    .status-bar.ok {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+
+    .status-bar.partial {
+      background: var(--lavender-light);
+      color: var(--lavender-dark);
+    }
+
+    /* TASK 1: Category Sorting */
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .sort-row {
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 15px;
+      background: #fcfdfd;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .sort-row.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+    }
+
+    .sort-row.wrong {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+    }
+
+    .sort-term {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text-main);
+    }
+
+    select.hw-select {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    select.hw-select:focus {
+      outline: none;
+      border-color: var(--sage);
+    }
+
+    /* TASK 2: Match Situations to Definitions / Terms */
+    .match-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .match-row {
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      background: #fcfdfd;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .match-row.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+    }
+
+    .match-row.wrong {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+    }
+
+    .match-desc {
+      font-size: 0.98rem;
+      color: var(--text-main);
+    }
+
+    /* TASK 3: Gap Fill in Context */
+    .word-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--sage-light);
+      margin-bottom: 16px;
+    }
+
+    .word-pill {
+      background: var(--surface);
+      border: 1px solid var(--sage);
+      color: var(--sage-dark);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .gap-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .gap-row {
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      background: #fcfdfd;
+      font-size: 0.99rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .gap-row.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+    }
+
+    .gap-row.wrong {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+    }
+
+    .gap-row select.hw-select {
+      width: auto;
+      min-width: 210px;
+      border-color: var(--sage);
+      color: var(--sage-dark);
+    }
+
+    /* TASK 4: Role-Play Dialogue Completion */
+    .dialogue-box {
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      background: #fcfdfd;
+    }
+
+    .dialogue-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--lavender-dark);
+      margin-bottom: 12px;
+    }
+
+    .line {
+      margin-bottom: 10px;
+      font-size: 0.97rem;
+    }
+
+    .speaker {
+      font-weight: 700;
+      color: var(--sage-dark);
+    }
+
+    .speaker.patient {
+      color: #8f4760;
+    }
+
+    .dialogue-line-select {
+      margin: 8px 0 4px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+    }
+
+    .dialogue-line-select.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+    }
+
+    .dialogue-line-select.wrong {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+    }
+
+    /* TASK 5: Written Mini-Roleplay / Reflection */
+    .writing-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .write-prompt {
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      background: #fcfdfd;
+    }
+
+    .write-prompt h3 {
+      font-size: 1.02rem;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .hint-phrases {
+      font-size: 0.88rem;
+      color: var(--lavender-dark);
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 78px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      padding: 12px;
+      font-family: inherit;
+      font-size: 0.96rem;
+      color: var(--text-main);
+      resize: vertical;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--sage);
+    }
+
+    .sample-box {
+      display: none;
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--sage-light);
+      color: var(--sage-dark);
+      font-size: 0.93rem;
+    }
+
+    .sample-box.show {
+      display: block;
+    }
+
+    @media (max-width: 720px) {
+      .match-row {
+        grid-template-columns: 1fr;
+      }
+      .task-card {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Homework: Emergency Room &amp; Patient Communication</h1>
+        <p>Self-Check Practice • Vocabulary, Situations &amp; Role-Play Dialogues</p>
+      </div>
+      <span class="badge">CEFR A2 • English Only</span>
+    </header>
+
+    <!-- TASK 1: VOCABULARY SORTING -->
+    <section class="task-card">
+      <div class="task-head">
+        <div>
+          <span class="task-tag">Task 1 • Vocabulary Categories</span>
+          <h2>Sort the Words &amp; Phrases</h2>
+          <p>Choose the right group for each word or expression.</p>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="checkTask1()">Check Task 1</button>
+          <button class="btn" onclick="resetTask1()">Reset</button>
+        </div>
+      </div>
+
+      <div class="cat-grid" id="task1Grid"></div>
+      <div class="status-bar" id="status1">Select a category for all 12 items, then click "Check Task 1".</div>
+    </section>
+
+    <!-- TASK 2: MATCH SITUATIONS TO DEFINITIONS / TERMS -->
+    <section class="task-card">
+      <div class="task-head">
+        <div>
+          <span class="task-tag">Task 2 • Situations &amp; Definitions</span>
+          <h2>Match Each Situation to the Correct Term</h2>
+          <p>Read the short hospital situation or definition and pick the matching word/phrase.</p>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="checkTask2()">Check Task 2</button>
+          <button class="btn" onclick="resetTask2()">Reset</button>
+        </div>
+      </div>
+
+      <div class="match-list" id="task2List"></div>
+      <div class="status-bar" id="status2">Match all 10 situations, then click "Check Task 2".</div>
+    </section>
+
+    <!-- TASK 3: COMPLETE THE SENTENCES -->
+    <section class="task-card">
+      <div class="task-head">
+        <div>
+          <span class="task-tag">Task 3 • Vocabulary in Context</span>
+          <h2>Complete the Busy Shift Sentences</h2>
+          <p>Use the words and phrases from the box to finish each sentence.</p>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="checkTask3()">Check Task 3</button>
+          <button class="btn" onclick="resetTask3()">Reset</button>
+        </div>
+      </div>
+
+      <div class="word-box" id="wordBox3"></div>
+      <div class="gap-list" id="task3List"></div>
+      <div class="status-bar" id="status3">Complete all 10 sentences, then click "Check Task 3".</div>
+    </section>
+
+    <!-- TASK 4: ROLE-PLAY DIALOGUE COMPLETION -->
+    <section class="task-card">
+      <div class="task-head">
+        <div>
+          <span class="task-tag">Task 4 • Role-Play Dialogues</span>
+          <h2>Choose the Best Phrase in Each Role-Play</h2>
+          <p>Read the dialogues between hospital staff, an anxious mother, and a scared child, and pick the best response.</p>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="checkTask4()">Check Task 4</button>
+          <button class="btn" onclick="resetTask4()">Reset</button>
+        </div>
+      </div>
+
+      <div id="task4Dialogues"></div>
+      <div class="status-bar" id="status4">Complete all role-play lines, then click "Check Task 4".</div>
+    </section>
+
+    <!-- TASK 5: WRITE YOUR OWN ROLE-PLAY RESPONSES -->
+    <section class="task-card">
+      <div class="task-head">
+        <div>
+          <span class="task-tag">Task 5 • Speaking &amp; Writing Prep</span>
+          <h2>Write What You Would Say</h2>
+          <p>Write 2–3 short A2 sentences for each situation using the target phrases. Then compare with the sample answer.</p>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="toggleSamples()">Show / Hide Sample Answers</button>
+        </div>
+      </div>
+
+      <div class="writing-grid">
+        <div class="write-prompt">
+          <h3>1. A mother has waited for 40 minutes with her sick child and feels frustrated.</h3>
+          <div class="hint-phrases">Use: waiting time / delay • top priority • update someone • in good hands</div>
+          <textarea placeholder="Write your response as a nurse or receptionist..."></textarea>
+          <div class="sample-box">
+            <strong>Sample A2 Answer:</strong> “I understand your concern, and I am very sorry for the long waiting time today. Life-threatening cases are our top priority, so there is a short delay. Your child is in good hands, and I will update you in ten minutes.”
+          </div>
+        </div>
+
+        <div class="write-prompt">
+          <h3>2. A small child is panicking before a blood test and says: “I want to go home!”</h3>
+          <div class="hint-phrases">Use: calm down • reassurance / empathy • in good hands</div>
+          <textarea placeholder="Write how you comfort the child..."></textarea>
+          <div class="sample-box">
+            <strong>Sample A2 Answer:</strong> “Please try to calm down — take a slow breath with me. I know you feel scared, and that is okay. You are safe and in good hands, and Mom will hold your hand the whole time.”
+          </div>
+        </div>
+
+        <div class="write-prompt">
+          <h3>3. A relative has a complaint about a misunderstanding at the reception desk.</h3>
+          <div class="hint-phrases">Use: concern / complaint • misunderstanding • to look into the matter • privacy</div>
+          <textarea placeholder="Write your polite reply..."></textarea>
+          <div class="sample-box">
+            <strong>Sample A2 Answer:</strong> “Thank you for telling me about your concern. Let's step over here for your privacy. I am sorry for the misunderstanding, and I will look into the matter right now.”
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // --- TASK 1 DATA ---
+    const task1Items = [
+      { term: "severe chest pain", cat: "medical" },
+      { term: "worried / anxious / panicking", cat: "emotion" },
+      { term: "to look into the matter", cat: "action" },
+      { term: "anaphylaxis / allergic reaction", cat: "medical" },
+      { term: "frustrated / angry / upset", cat: "emotion" },
+      { term: "reassurance / empathy", cat: "action" },
+      { term: "suspected heart attack / stroke", cat: "medical" },
+      { term: "impatient", cat: "emotion" },
+      { term: "to calm down", cat: "action" },
+      { term: "swollen throat / hives", cat: "medical" },
+      { term: "concern / complaint", cat: "emotion" },
+      { term: "to update someone", cat: "action" }
+    ];
+
+    const task1Categories = [
+      { value: "medical", label: "Urgent Medical Condition / Symptom" },
+      { value: "emotion", label: "Patient / Relative Feeling or Problem" },
+      { value: "action", label: "Staff Support & Communication" }
+    ];
+
+    function renderTask1() {
+      const grid = document.getElementById("task1Grid");
+      grid.innerHTML = "";
+      task1Items.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "sort-row";
+        row.id = `t1-row-${idx}`;
+        row.innerHTML = `
+          <div class="sort-term">${idx + 1}. ${item.term}</div>
+          <select class="hw-select" data-ans="${item.cat}">
+            <option value="">— choose category —</option>
+            ${task1Categories.map(c => `<option value="${c.value}">${c.label}</option>`).join("")}
+          </select>
+        `;
+        grid.appendChild(row);
+      });
+      const st = document.getElementById("status1");
+      st.className = "status-bar";
+      st.textContent = 'Select a category for all 12 items, then click "Check Task 1".';
+    }
+
+    function checkTask1() {
+      const selects = document.querySelectorAll("#task1Grid select");
+      let score = 0;
+      selects.forEach((sel, idx) => {
+        const row = document.getElementById(`t1-row-${idx}`);
+        row.classList.remove("correct", "wrong");
+        if (sel.value === sel.dataset.ans) {
+          row.classList.add("correct");
+          score++;
+        } else {
+          row.classList.add("wrong");
+        }
+      });
+      const st = document.getElementById("status1");
+      st.textContent = `Task 1 Score: ${score} / ${selects.length}`;
+      st.className = score === selects.length ? "status-bar ok" : "status-bar partial";
+    }
+
+    function resetTask1() { renderTask1(); }
+    renderTask1();
+
+    // --- TASK 2 DATA ---
+    const task2Items = [
+      { desc: "1. Checking every patient first to decide who needs urgent help.", ans: "triage" },
+      { desc: "2. A very serious medical problem that could cause death without fast care.", ans: "life-threatening condition" },
+      { desc: "3. A special room with emergency machines to save lives immediately.", ans: "resuscitation room (resus)" },
+      { desc: "4. Keeping a patient's personal health details secret and safe.", ans: "confidentiality / privacy" },
+      { desc: "5. Safe and cared for by skilled, reliable doctors and nurses.", ans: "in good hands" },
+      { desc: "6. When two people do not understand each other clearly.", ans: "misunderstanding" },
+      { desc: "7. An older person who needs medical treatment.", ans: "elderly patient" },
+      { desc: "8. A patient whose health is safe and not getting worse.", ans: "stable condition" },
+      { desc: "9. Red itchy spots on the skin and a tight throat from food or medicine.", ans: "swollen throat / hives" },
+      { desc: "10. Extra time you must wait when the Emergency Room is very busy.", ans: "waiting time / delay" }
+    ];
+
+    const task2Options = [
+      "triage",
+      "life-threatening condition",
+      "resuscitation room (resus)",
+      "confidentiality / privacy",
+      "in good hands",
+      "misunderstanding",
+      "elderly patient",
+      "stable condition",
+      "swollen throat / hives",
+      "waiting time / delay"
+    ];
+
+    function renderTask2() {
+      const list = document.getElementById("task2List");
+      list.innerHTML = "";
+      const shuffledOpts = [...task2Options].sort(() => Math.random() - 0.5);
+      task2Items.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "match-row";
+        row.id = `t2-row-${idx}`;
+        row.innerHTML = `
+          <div class="match-desc">${item.desc}</div>
+          <select class="hw-select" data-ans="${item.ans}">
+            <option value="">— choose matching term —</option>
+            ${shuffledOpts.map(o => `<option value="${o}">${o}</option>`).join("")}
+          </select>
+        `;
+        list.appendChild(row);
+      });
+      const st = document.getElementById("status2");
+      st.className = "status-bar";
+      st.textContent = 'Match all 10 situations, then click "Check Task 2".';
+    }
+
+    function checkTask2() {
+      const selects = document.querySelectorAll("#task2List select");
+      let score = 0;
+      selects.forEach((sel, idx) => {
+        const row = document.getElementById(`t2-row-${idx}`);
+        row.classList.remove("correct", "wrong");
+        if (sel.value === sel.dataset.ans) {
+          row.classList.add("correct");
+          score++;
+        } else {
+          row.classList.add("wrong");
+        }
+      });
+      const st = document.getElementById("status2");
+      st.textContent = `Task 2 Score: ${score} / ${selects.length}`;
+      st.className = score === selects.length ? "status-bar ok" : "status-bar partial";
+    }
+
+    function resetTask2() { renderTask2(); }
+    renderTask2();
+
+    // --- TASK 3 DATA ---
+    const task3Words = [
+      "Emergency Room (ER)",
+      "top priority",
+      "high fever (40°C)",
+      "suspected stroke",
+      "unstable condition",
+      "panicking",
+      "impatient",
+      "empathy",
+      "calm down",
+      "look into the matter"
+    ];
+
+    const task3Sentences = [
+      { before: "1. Friday night is always the busiest shift in the", ans: "Emergency Room (ER)", after: "." },
+      { before: "2. A child with a", ans: "high fever (40°C)", after: "needs a nurse right away." },
+      { before: "3. He cannot move his left arm — it is a", ans: "suspected stroke", after: "." },
+      { before: "4. Because his blood pressure is dropping fast, he is in an", ans: "unstable condition", after: "." },
+      { before: "5. Urgent cases are always our", ans: "top priority", after: "before minor injuries." },
+      { before: "6. The mother is", ans: "panicking", after: "because her baby is having trouble breathing." },
+      { before: "7. Some visitors become", ans: "impatient", after: "when they wait more than 40 minutes." },
+      { before: "8. Showing", ans: "empathy", after: "and speaking softly helps upset relatives feel heard." },
+      { before: "9. Please sit down, drink some water, and try to", ans: "calm down", after: "." },
+      { before: "10. I don't have your test results yet, but I will", ans: "look into the matter", after: "now." }
+    ];
+
+    function renderTask3() {
+      const box = document.getElementById("wordBox3");
+      box.innerHTML = [...task3Words].sort(() => Math.random() - 0.5)
+        .map(w => `<span class="word-pill">${w}</span>`).join("");
+
+      const list = document.getElementById("task3List");
+      list.innerHTML = "";
+      task3Sentences.forEach((s, idx) => {
+        const row = document.createElement("div");
+        row.className = "gap-row";
+        row.id = `t3-row-${idx}`;
+
+        const sel = document.createElement("select");
+        sel.className = "hw-select";
+        sel.dataset.ans = s.ans;
+        sel.innerHTML = `<option value="">— choose —</option>` +
+          task3Words.map(w => `<option value="${w}">${w}</option>`).join("");
+
+        row.appendChild(document.createTextNode(s.before + " "));
+        row.appendChild(sel);
+        row.appendChild(document.createTextNode(" " + s.after));
+        list.appendChild(row);
+      });
+      const st = document.getElementById("status3");
+      st.className = "status-bar";
+      st.textContent = 'Complete all 10 sentences, then click "Check Task 3".';
+    }
+
+    function checkTask3() {
+      const selects = document.querySelectorAll("#task3List select");
+      let score = 0;
+      selects.forEach((sel, idx) => {
+        const row = document.getElementById(`t3-row-${idx}`);
+        row.classList.remove("correct", "wrong");
+        if (sel.value === sel.dataset.ans) {
+          row.classList.add("correct");
+          score++;
+        } else {
+          row.classList.add("wrong");
+        }
+      });
+      const st = document.getElementById("status3");
+      st.textContent = `Task 3 Score: ${score} / ${selects.length}`;
+      st.className = score === selects.length ? "status-bar ok" : "status-bar partial";
+    }
+
+    function resetTask3() { renderTask3(); }
+    renderTask3();
+
+    // --- TASK 4 DATA: ROLE-PLAY DIALOGUES ---
+    const dialoguesData = [
+      {
+        title: "Role-Play A: Anxious Mother Waiting 40 Minutes",
+        lines: [
+          { speaker: "Mother", patient: true, text: "Excuse me! We have been in the waiting room for 40 minutes. My son has a high fever and I am very worried!" },
+          {
+            speaker: "Nurse",
+            patient: false,
+            options: [
+              "Stop being so impatient. You are not the only person here.",
+              "I understand your concern, and I'm sorry for the delay. Urgent cases go first, so let me look into the matter and update you in 5 minutes.",
+              "Maybe there is a misunderstanding. Go back to your chair."
+            ],
+            ans: 1
+          },
+          { speaker: "Mother", patient: true, text: "Okay, thank you for explaining. Will someone check him soon?" },
+          {
+            speaker: "Nurse",
+            patient: false,
+            options: [
+              "Yes, your son is in good hands. I will call your name as soon as the triage room is free.",
+              "I don't know, we are in an unstable condition today.",
+              "No, you should file a complaint."
+            ],
+            ans: 0
+          }
+        ]
+      },
+      {
+        title: "Role-Play B: Scared Child Before a Procedure",
+        lines: [
+          { speaker: "Child", patient: true, text: "No! I don't want a needle! I'm scared! I want to go home!" },
+          {
+            speaker: "Nurse",
+            patient: false,
+            options: [
+              "Be quiet! It is a life-threatening condition!",
+              "Look at me — you are safe and in good hands. Let's take one slow breath together to calm down. Mom can hold your hand.",
+              "You are making a big complaint right now."
+            ],
+            ans: 1
+          },
+          { speaker: "Parent", patient: true, text: "Can I stay next to him during the test?" },
+          {
+            speaker: "Nurse",
+            patient: false,
+            options: [
+              "Of course! Let's also close the curtain for your privacy, and I will explain every small step first.",
+              "No, relatives must wait in the resuscitation room.",
+              "Only if you don't ask any questions."
+            ],
+            ans: 0
+          }
+        ]
+      }
+    ];
+
+    function renderTask4() {
+      const wrap = document.getElementById("task4Dialogues");
+      wrap.innerHTML = "";
+      let qCounter = 0;
+
+      dialoguesData.forEach(d => {
+        const box = document.createElement("div");
+        box.className = "dialogue-box";
+        box.innerHTML = `<div class="dialogue-title">${d.title}</div>`;
+
+        d.lines.forEach(line => {
+          if (line.text) {
+            const p = document.createElement("div");
+            p.className = "line";
+            p.innerHTML = `<span class="speaker ${line.patient ? "patient" : ""}">${line.speaker}:</span> ${line.text}`;
+            box.appendChild(p);
+          } else {
+            const div = document.createElement("div");
+            div.className = "dialogue-line-select";
+            div.id = `t4-row-${qCounter}`;
+            div.innerHTML = `
+              <div class="line"><span class="speaker">${line.speaker}:</span> <em>Choose the best reply:</em></div>
+              <select class="hw-select" data-ans="${line.ans}">
+                <option value="">— choose reply —</option>
+                ${line.options.map((opt, i) => `<option value="${i}">${opt}</option>`).join("")}
+              </select>
+            `;
+            box.appendChild(div);
+            qCounter++;
+          }
+        });
+
+        wrap.appendChild(box);
+      });
+
+      const st = document.getElementById("status4");
+      st.className = "status-bar";
+      st.textContent = 'Complete all role-play lines, then click "Check Task 4".';
+    }
+
+    function checkTask4() {
+      const selects = document.querySelectorAll("#task4Dialogues select");
+      let score = 0;
+      selects.forEach((sel, idx) => {
+        const row = document.getElementById(`t4-row-${idx}`);
+        row.classList.remove("correct", "wrong");
+        if (sel.value !== "" && Number(sel.value) === Number(sel.dataset.ans)) {
+          row.classList.add("correct");
+          score++;
+        } else {
+          row.classList.add("wrong");
+        }
+      });
+      const st = document.getElementById("status4");
+      st.textContent = `Task 4 Score: ${score} / ${selects.length}`;
+      st.className = score === selects.length ? "status-bar ok" : "status-bar partial";
+    }
+
+    function resetTask4() { renderTask4(); }
+    renderTask4();
+
+    // --- TASK 5 SAMPLES ---
+    function toggleSamples() {
+      document.querySelectorAll(".sample-box").forEach(b => b.classList.toggle("show"));
+    }
+  </script>
+</body>
+</html>
